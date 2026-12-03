@@ -60,6 +60,34 @@ RSpec.describe 'Cart', type: :request do
 
         expect(response).to redirect_to checkout_state_path('address')
       end
+
+      context "when submitting a variant id for new and existing line items" do
+        let(:line_item) { order.line_items.first }
+        let(:new_variant) { create(:variant) }
+        let(:new_line_item_variant) { create(:variant) }
+        let(:params) do
+          {
+            order: {
+              line_items_attributes: {
+                "0" => { id: line_item.id, variant_id: new_variant.id },
+                "1" => { variant_id: new_line_item_variant.id, quantity: 1 }
+              }
+            }
+          }
+        end
+
+        it "doesn't change the variant on the existing line item" do
+          expect { patch cart_path, params: params }.not_to change { line_item.reload.variant_id }
+        end
+
+        it "creates a new line item" do
+          expect { patch cart_path, params: params }
+            .to change { order.reload.line_items.count }
+            .by(1)
+
+          expect(order.line_items.last.variant).to eq(new_line_item_variant)
+        end
+      end
     end
   end
 
