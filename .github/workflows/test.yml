@@ -17,3 +17,4 @@ jobs:
     uses: solidusio/test-solidus-extension/.github/workflows/test.yml@main
     with:
       solidus_branches: '["v4.6"]'
+      rails_versions: '["8.0"]'
