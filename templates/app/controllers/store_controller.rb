@@ -5,7 +5,7 @@ class StoreController < Spree::BaseController
   include Spree::Core::ControllerHelpers::Order
   include Taxonomies
 
-  etag { config_locale }
+  etag { I18n.locale }
 
   layout 'storefront'
 
@@ -20,10 +20,6 @@ class StoreController < Spree::BaseController
   end
 
   private
-
-  def config_locale
-    I18n.locale
-  end
 
   def lock_order
     Spree::OrderMutex.with_lock!(@order) { yield }
